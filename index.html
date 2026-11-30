@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PHP Icon Name Updater</title>
+  <meta name="description" content="Automatically synchronize topic and industry icon filenames with their corresponding names in your PHP file.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232f6bff'/%3E%3Cstop offset='1' stop-color='%237b4dff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M9 12l-3 4 3 4M23 12l3 4-3 4M18 9l-4 14' stroke='white' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="review.css">
+</head>
+<body>
+
+  <!-- 1. Header -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/><path d="M14 5l-4 14"/></svg>
+        </div>
+        <div>
+          <h1>PHP Icon Name Updater</h1>
+          <p class="subtitle">Automatically synchronize topic and industry icon filenames with their corresponding names in your PHP file.</p>
+        </div>
+      </div>
+      <ul class="trust-pills" aria-label="Privacy">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3z"/></svg>Processed in your browser</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16" transform="rotate(45 12 12)"/></svg>No uploads · No PHP execution</li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- View tabs -->
+  <nav class="container view-nav" aria-label="Views">
+    <div class="view-tabs" role="tablist">
+      <button type="button" role="tab" class="view-tab active" id="tabDashboard" aria-controls="viewDashboard" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </button>
+      <button type="button" role="tab" class="view-tab" id="tabChanges" aria-controls="viewChanges" aria-selected="false" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+        Code Changes
+        <span class="view-tab-badge" id="tabChangesBadge" hidden></span>
+      </button>
+      <button type="button" role="tab" class="view-tab" id="tabFinal" aria-controls="viewFinal" aria-selected="false" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/></svg>
+        Final Code
+        <span class="view-tab-dot" id="tabFinalDot" hidden></span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="container dashboard" id="viewDashboard" role="tabpanel" aria-labelledby="tabDashboard">
+
+    <!-- 2. Upload -->
+    <section class="card upload-card" aria-labelledby="uploadTitle">
+      <div class="card-head">
+        <span class="step">1</span>
+        <h2 id="uploadTitle">Upload PHP File</h2>
+      </div>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload a PHP file: drag and drop, or press Enter to browse">
+        <div class="dz-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="M9.5 13.5L12 11l2.5 2.5"/></svg>
+        </div>
+        <p class="dz-title">Drag &amp; drop your <code>.php</code> file here</p>
+        <p class="dz-or">or</p>
+        <button type="button" class="btn btn-secondary" id="browseBtn">Browse File</button>
+        <p class="dz-hint">Only <strong>.php</strong> files · up to 10 MB · read locally, never uploaded</p>
+        <input type="file" id="fileInput" accept=".php" hidden>
+      </div>
+
+      <div id="fileInfo" class="file-info" hidden>
+        <div class="file-icon" aria-hidden="true">PHP</div>
+        <div class="file-text">
+          <div class="file-name" id="fileName"></div>
+          <div class="file-meta" id="fileMeta"></div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="replaceBtn">Replace file</button>
+      </div>
+    </section>
+
+    <!-- 3. Detected sections -->
+    <section class="card detect-card" aria-labelledby="detectTitle">
+      <div class="card-head">
+        <span class="step">2</span>
+        <h2 id="detectTitle">Detected Sections</h2>
+        <span id="detectBadge" class="badge badge-muted">No file</span>
+      </div>
+      <div id="detectGrid" class="stat-grid stat-grid-3"></div>
+    </section>
+
+    <!-- Actions: preview / download / reset -->
+    <section class="card actions-card" aria-label="Actions">
+      <div class="actions-text">
+        <span class="step">3</span>
+        <p id="actionHint" class="action-hint" aria-live="polite">Upload a PHP file to begin.</p>
+      </div>
+      <div class="actions-buttons">
+        <button type="button" class="btn btn-secondary" id="previewBtn" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          Preview Changes
+        </button>
+        <button type="button" class="btn btn-primary" id="downloadBtn" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span id="downloadLabel">Download Updated index.php</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="reviewBtn" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+          Review Code Changes
+        </button>
+        <button type="button" class="btn btn-ghost" id="resetBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6"/><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8"/></svg>
+          Reset
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. Preview table -->
+    <section class="card preview-card" id="previewCard" aria-labelledby="previewTitle" hidden>
+      <div class="card-head">
+        <span class="step">4</span>
+        <h2 id="previewTitle">Preview Changes</h2>
+      </div>
+      <div id="summaryGrid" class="stat-grid stat-grid-6"></div>
+
+      <div class="tabs" id="filterTabs" role="tablist" aria-label="Filter rows"></div>
+
+      <div class="table-wrap">
+        <table class="preview-table">
+          <thead>
+            <tr>
+              <th scope="col">Section</th>
+              <th scope="col">Line</th>
+              <th scope="col">Original Image Name</th>
+              <th scope="col">Topic/Industry Name</th>
+              <th scope="col">Updated Image Name</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <p id="emptyRow" class="empty-row" hidden>No items in this view.</p>
+      </div>
+
+      <details id="diffBox" class="diff-box" hidden>
+        <summary>Line-level diff <span class="badge badge-muted" id="diffCount">0</span></summary>
+        <div id="diffList" class="diff-list"></div>
+      </details>
+    </section>
+
+    <!-- Validation -->
+    <section class="card validation-card" id="validationCard" aria-labelledby="validationTitle" hidden>
+      <div class="card-head">
+        <svg class="head-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+        <h2 id="validationTitle">Safety Validation</h2>
+        <span id="validationBadge" class="badge badge-muted">—</span>
+      </div>
+      <ul id="checkList" class="check-list"></ul>
+    </section>
+
+    <!-- 7. Status & warnings -->
+    <section class="card status-card" aria-labelledby="statusTitle">
+      <div class="card-head">
+        <svg class="head-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <h2 id="statusTitle">Processing Status &amp; Warnings</h2>
+        <span id="statusCount" class="badge badge-success">All clear</span>
+      </div>
+      <ul id="statusList" class="status-list" aria-live="polite"></ul>
+    </section>
+
+  </main>
+
+  <!-- Code Changes (Cursor-style review) -->
+  <section class="container review-view" id="viewChanges" role="tabpanel" aria-labelledby="tabChanges" hidden>
+    <div class="ide">
+      <div class="ide-titlebar">
+        <div class="ide-file">
+          <span class="ide-file-badge">php</span>
+          <span class="ide-file-name" id="rvFileName">index.php</span>
+          <span class="ide-file-sub">Original ↔ Updated</span>
+        </div>
+        <div class="ide-stats" id="rvStats"></div>
+        <span class="ide-chip" id="rvStatus">Pending review</span>
+      </div>
+
+      <div class="ide-toolbar">
+        <div class="ide-group">
+          <button type="button" class="ide-btn ide-icon-btn" id="rvPrev" title="Previous change (Alt+↑)" aria-label="Previous change">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+          </button>
+          <span class="ide-pos" id="rvPos">0 / 0</span>
+          <button type="button" class="ide-btn ide-icon-btn" id="rvNext" title="Next change (Alt+↓)" aria-label="Next change">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <span class="ide-sep" aria-hidden="true"></span>
+          <div class="ide-seg" role="group" aria-label="Diff layout">
+            <button type="button" id="rvModeSplit" class="active" aria-pressed="true">Split</button>
+            <button type="button" id="rvModeUnified" aria-pressed="false">Unified</button>
+          </div>
+          <label class="ide-toggle"><input type="checkbox" id="rvHideUnchanged"> Hide unchanged lines</label>
+        </div>
+        <div class="ide-group">
+          <button type="button" class="ide-btn" id="rvCopyUpdated" title="Copies the complete proposed PHP file — no need to accept first">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            Copy Updated Code
+          </button>
+          <button type="button" class="ide-btn" id="rvDownloadUpdated" title="Downloads the complete proposed PHP file — no need to accept first">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+            Download Updated PHP
+          </button>
+          <button type="button" class="ide-btn" id="rvCopyAccepted" title="Copies the complete PHP file with only the accepted changes applied" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/><path d="M12.5 15l2 2 3.5-4"/></svg>
+            Copy Accepted Code
+          </button>
+          <span class="ide-sep" aria-hidden="true"></span>
+          <button type="button" class="ide-btn ide-btn-reject" id="rvRejectAll">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            Reject All Changes
+          </button>
+          <button type="button" class="ide-btn ide-btn-accept" id="rvAcceptAll">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            Accept All Changes
+          </button>
+        </div>
+      </div>
+
+      <div class="ide-banner" id="rvBanner" hidden></div>
+
+      <div class="ide-panes-head" id="rvPaneHead">
+        <div class="ide-pane-title"><span class="dot dot-del"></span>Original <span class="ide-pane-file" id="rvLeftName"></span></div>
+        <div class="ide-pane-title"><span class="dot dot-add"></span>Updated <span class="ide-pane-file" id="rvRightName"></span></div>
+      </div>
+      <div class="ide-body" id="rvBody">
+        <div class="cv-host" id="rvHost"></div>
+        <div class="cv-ruler" id="rvRuler" title="Changes overview — click to jump"></div>
+      </div>
+
+      <div class="ide-statusbar">
+        <span id="rvStatusLeft">PHP</span>
+        <span class="ide-statusbar-right">Alt+↑ / Alt+↓ jump between changes</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final Code -->
+  <section class="container review-view" id="viewFinal" role="tabpanel" aria-labelledby="tabFinal" hidden>
+    <div class="ide">
+      <div class="ide-titlebar">
+        <div class="ide-file">
+          <span class="ide-file-badge">php</span>
+          <span class="ide-file-name" id="fnFileName">index.php</span>
+          <span class="ide-file-sub">Final Code</span>
+        </div>
+        <div class="ide-stats" id="fnStats"></div>
+        <span class="ide-chip" id="fnStatus">Proposed</span>
+      </div>
+      <div class="ide-banner" id="fnBanner"></div>
+      <div class="ide-toolbar">
+        <div class="ide-group">
+          <details class="ide-checks" id="fnChecks">
+            <summary id="fnChecksSummary">Safety checks</summary>
+            <ul id="fnCheckList"></ul>
+          </details>
+        </div>
+        <div class="ide-group">
+          <button type="button" class="ide-btn ide-btn-accept ide-btn-lg" id="fnCopy">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            Copy Code
+          </button>
+          <button type="button" class="ide-btn ide-btn-lg" id="fnDownload">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+            Download PHP
+          </button>
+        </div>
+      </div>
+      <div class="ide-body ide-body-single" id="fnBody">
+        <div class="cv-host" id="fnHost"></div>
+        <div class="cv-ruler" id="fnRuler" title="Changed lines — click to jump"></div>
+      </div>
+      <div class="ide-statusbar">
+        <span id="fnStatusLeft">PHP</span>
+        <span class="ide-statusbar-right">Lines marked ● differ from the uploaded original</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Copy fallback dialog (only used if the clipboard API is blocked) -->
+  <div class="copy-dialog" id="copyDialog" hidden>
+    <div class="copy-dialog-box" role="dialog" aria-modal="true" aria-labelledby="copyDialogTitle">
+      <div class="copy-dialog-head">
+        <h3 id="copyDialogTitle">Copy code</h3>
+        <button type="button" class="ide-btn ide-icon-btn" id="copyDialogClose" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p>Your browser blocked automatic copying. The full code is selected below — press <kbd>Ctrl</kbd>+<kbd>C</kbd> (or <kbd>⌘</kbd>+<kbd>C</kbd>).</p>
+      <textarea id="copyDialogText" readonly spellcheck="false"></textarea>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <footer class="app-footer container">
+    Modifies only the image filenames inside “Topics We Cover” and “Industries”. Everything else stays byte-for-byte identical.
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="php-highlighter.js"></script>
+  <script src="review.js"></script>
+</body>
+</html>
